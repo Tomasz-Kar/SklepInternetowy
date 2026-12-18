@@ -10,14 +10,39 @@ builder.Services.AddDefaultIdentity<ApplicationUser>(options
     => {
         options.SignIn.RequireConfirmedAccount = false;
         options.SignIn.RequireConfirmedEmail = false;
-    }
-
-    ).AddEntityFrameworkStores<SklepInternetowyContext>();
+    })
+    .AddRoles<IdentityRole>()
+    .AddEntityFrameworkStores<SklepInternetowyContext>();
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
 
 var app = builder.Build();
+using (var scope = app.Services.CreateScope())
+{
+    var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
+    var userManager = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
+    if (!await roleManager.RoleExistsAsync("Admin"))
+    {
+        await roleManager.CreateAsync(new IdentityRole("Admin"));
+    }
+    var admin = await userManager.FindByEmailAsync("admin@sklep.pl");
+    if (admin == null)
+    {
+        admin = new ApplicationUser
+        {
+            UserName = "admin@sklep.pl",
+            Email = "admin@sklep.pl",
+            EmailConfirmed = true,
+            Name = "Admin",
+            Surename = "Sklep"
+        };
+        await userManager.CreateAsync(admin, "Admin123!");
+        await userManager.AddToRoleAsync(admin, "Admin");
+    }
+}
+
+
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())

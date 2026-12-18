@@ -1,15 +1,20 @@
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using SklepInternetowy.Models;
 
 namespace SklepInternetowy.Data;
 
 public class SklepInternetowyContext(DbContextOptions<SklepInternetowyContext> options) : IdentityDbContext<SklepInternetowy.Data.ApplicationUser>(options)
 {
-        protected override void OnModelCreating(ModelBuilder builder)
+    public DbSet<Product> Products { get; set; }
+    protected override void OnModelCreating(ModelBuilder builder)
         {
             base.OnModelCreating(builder);
             builder.ApplyConfiguration(new ApplicationUserEntityConfiguration());
+            builder.Entity<Product>()
+            .Property(p => p.Price)
+            .HasPrecision(10, 2);
         }
         private class ApplicationUserEntityConfiguration
         : IEntityTypeConfiguration<ApplicationUser>

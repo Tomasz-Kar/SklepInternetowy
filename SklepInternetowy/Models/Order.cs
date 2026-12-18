@@ -4,6 +4,7 @@
     {
         public enum OrderStatus
         {
+            Basket,
             Received,
             Sent,
             Delivered,
@@ -17,6 +18,7 @@
         public required int UserId { get; set; }
         public DateTime CreatedAt { get; set; } = DateTime.Now;
         public OrderStatus Status { get; set; } = OrderStatus.Received;
+        //address
 
     }
 }
