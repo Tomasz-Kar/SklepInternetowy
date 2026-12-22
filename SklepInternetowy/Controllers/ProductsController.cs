@@ -4,15 +4,17 @@ using Microsoft.EntityFrameworkCore;
 using SklepInternetowy.Models;
 using SklepInternetowy.Data;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 
-[Authorize(Roles = "Admin")]
 public class ProductsController : Controller
 {
     private readonly SklepInternetowyContext _context;
+    private readonly UserManager<ApplicationUser> _userManager;
 
-    public ProductsController(SklepInternetowyContext context)
+    public ProductsController(SklepInternetowyContext context, UserManager<ApplicationUser> userManager)
     {
         _context = context;
+        _userManager = userManager;
     }
 
     // GET: PRODUCTS
@@ -20,6 +22,45 @@ public class ProductsController : Controller
     public async Task<IActionResult> Index()    
     {
         return View(await _context.Products.ToListAsync());
+    }
+
+    [HttpPost]
+    [Authorize]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> AddToBasket(int productId)
+    {
+        var userId = _userManager.GetUserId(User);
+        if (userId == null) {
+            return Challenge();
+         }
+
+        var product = await _context.Products
+            .FirstOrDefaultAsync(m => m.Id == productId);
+        if (product == null)
+        {
+            return NotFound();
+        }
+
+        var basketItem = await _context.BasketItem
+            .FirstOrDefaultAsync(b => 
+            b.ProductId == productId &&
+            b.UserId == userId);
+        if (basketItem == null)
+        {
+            basketItem = new BasketItem
+            {
+                UserId = userId,
+                ProductId = productId,
+                Quantity = 1
+            };
+            _context.BasketItem.Add(basketItem);
+        }
+        else
+        {
+            basketItem.Quantity++;
+        }
+        await _context.SaveChangesAsync();
+        return RedirectToAction("Index");
     }
 
     // GET: PRODUCTS/Details/5
@@ -42,6 +83,7 @@ public class ProductsController : Controller
     }
 
     // GET: PRODUCTS/Create
+    [Authorize(Roles = "Admin")]
     public IActionResult Create()
     {
         return View();
@@ -52,6 +94,7 @@ public class ProductsController : Controller
     // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [Authorize(Roles = "Admin")]
     public async Task<IActionResult> Create([Bind("Id,Name,Description,Price,Stock")] Product product)
     {
         if (ModelState.IsValid)
@@ -64,6 +107,7 @@ public class ProductsController : Controller
     }
 
     // GET: PRODUCTS/Edit/5
+    [Authorize(Roles = "Admin")]
     public async Task<IActionResult> Edit(int? id)
     {
         if (id == null)
@@ -84,6 +128,7 @@ public class ProductsController : Controller
     // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [Authorize(Roles = "Admin")]
     public async Task<IActionResult> Edit(int? id, [Bind("Id,Name,Description,Price,Stock")] Product product)
     {
         if (id != product.Id)
@@ -115,6 +160,7 @@ public class ProductsController : Controller
     }
 
     // GET: PRODUCTS/Delete/5
+    [Authorize(Roles = "Admin")]
     public async Task<IActionResult> Delete(int? id)
     {
         if (id == null)
@@ -133,6 +179,7 @@ public class ProductsController : Controller
     }
 
     // POST: PRODUCTS/Delete/5
+    [Authorize(Roles = "Admin")]
     [HttpPost, ActionName("Delete")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> DeleteConfirmed(int? id)

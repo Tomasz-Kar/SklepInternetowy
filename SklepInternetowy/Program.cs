@@ -35,7 +35,7 @@ using (var scope = app.Services.CreateScope())
             Email = "admin@sklep.pl",
             EmailConfirmed = true,
             Name = "Admin",
-            Surename = "Sklep"
+            Surename = "Sklep",
         };
         await userManager.CreateAsync(admin, "Admin123!");
         await userManager.AddToRoleAsync(admin, "Admin");

@@ -8,7 +8,7 @@
 @if (User.IsInRole("Admin"))
 {
     <p>
-        <a asp-action="Create">Create New</a>
+        <a asp-action="Create">Dodaj nowy</a>
     </p>
 }
 <table class="table">
@@ -45,11 +45,20 @@
                 @Html.DisplayFor(model => item.Stock)
             </td>
             <td>
-                <a asp-action="Details" asp-route-id="@item.Id">Details</a>
+                @if (User.Identity != null && User.Identity.IsAuthenticated)
+                    {
+                        <form asp-action="AddToBasket" method="post">
+                            <input type="hidden" name="productId" value="@item.Id" />
+                            <button type="submit" class="btn btn-success">
+                                Dodaj do koszyka
+                            </button>
+                        </form>
+                    }
+                <a asp-action="Details" asp-route-id="@item.Id">Szczegóły</a>
                 @if (User.IsInRole("Admin"))
                 {
-                    <a asp-action="Edit" asp-route-id="@item.Id">Edit</a> 
-                    <a asp-action="Delete" asp-route-id="@item.Id">Delete</a>
+                    <a asp-action="Edit" asp-route-id="@item.Id">Edytuj</a> 
+                    <a asp-action="Delete" asp-route-id="@item.Id">Usuń</a>
                 }
             </td>
         </tr>

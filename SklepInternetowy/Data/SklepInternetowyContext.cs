@@ -7,6 +7,7 @@ namespace SklepInternetowy.Data;
 
 public class SklepInternetowyContext(DbContextOptions<SklepInternetowyContext> options) : IdentityDbContext<SklepInternetowy.Data.ApplicationUser>(options)
 {
+    public DbSet<SklepInternetowy.Models.BasketItem> BasketItem { get; set; } = default!;
     public DbSet<Product> Products { get; set; }
     protected override void OnModelCreating(ModelBuilder builder)
         {
