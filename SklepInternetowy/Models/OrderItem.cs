@@ -2,10 +2,11 @@
 {
     public class OrderItem
     {
-        public required int Id { get; set; }
-        public required int OrderId { get; set; }
-        public required int ProductId { get; set; }
+        public int Id { get; set; }
+        public int OrderId { get; set; }
+        public Order Order { get; set; } = null!;
+        public int ProductId { get; set; }
         public Product Product { get; set; } = null!;
-        public required int Quantity { get; set; }
+        public int Quantity { get; set; }
     }
 }

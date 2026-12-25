@@ -51,6 +51,7 @@ public class ProductsController : Controller
             {
                 UserId = userId,
                 ProductId = productId,
+                Product = product,
                 Quantity = 1
             };
             _context.BasketItem.Add(basketItem);

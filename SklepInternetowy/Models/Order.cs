@@ -15,12 +15,11 @@ namespace SklepInternetowy.Models
 
         }
 
-        public required int Id { get; set; }
-        public required int UserId { get; set; }
-        public required ApplicationUser User { get; set; }
+        public int Id { get; set; }
+        public string? UserId { get; set; }
+        public ApplicationUser User { get; set; } = null!;
         public DateTime CreatedAt { get; set; } = DateTime.Now;
         public OrderStatus Status { get; set; } = OrderStatus.Received;
-        //address
 
     }
 }

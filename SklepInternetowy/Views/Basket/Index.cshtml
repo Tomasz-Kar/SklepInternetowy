@@ -2,9 +2,28 @@
     
 @{
     ViewData["Title"] = "Index";
+    var BasketEmpty = true;
 }
 
 <h1>Index</h1>
+@if (TempData["StockInfo"] != null)
+{
+    <div class="alert alert-danger">
+        @TempData["StockInfo"]
+    </div>
+}
+@if (TempData["StockError"] != null)
+{
+    <div class="alert alert-danger">
+        @TempData["StockError"]
+    </div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">
+        @TempData["Error"]
+    </div>
+}
 <table class="table">
     <thead>
         <tr>
@@ -25,6 +44,7 @@
     </thead>
     <tbody>
 @foreach (var item in Model) {
+    BasketEmpty = false; 
         <tr> 
             <td>
                 <a asp-controller="Products" asp-action="Details" asp-route-id="@item.ProductId">@item.Product.Name</a>
@@ -51,7 +71,6 @@
                 @(item.Product.Price * item.Quantity)
             </td>
             <td>
-                    <!-- Quantity and verify its in stock -->
                  <form asp-action="Delete" method="post">
                         <input type="hidden" name="id" asp-for="@item.Id" />
                         <input type="submit" value="Delete" class="btn btn-danger" />
@@ -59,5 +78,11 @@
             </td>
         </tr>
 }
+
     </tbody>
 </table>
+
+@if (!BasketEmpty)
+{
+    <a asp-area="" asp-controller="Basket" asp-action="Finalize">Złóż zamówienie</a>
+}

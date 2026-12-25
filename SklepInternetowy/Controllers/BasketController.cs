@@ -4,10 +4,12 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using SklepInternetowy.Data;
+using SklepInternetowy.Migrations;
 using SklepInternetowy.Models;
 
 public class BasketController : Controller
 {
+
     private readonly SklepInternetowyContext _context;
     private readonly UserManager<ApplicationUser> _userManager;
     public BasketController(SklepInternetowyContext context, UserManager<ApplicationUser> userManager)
@@ -16,7 +18,7 @@ public class BasketController : Controller
         _context = context;
     }
 
-    // GET: BASKETITEMS
+
     [Authorize]
     public async Task<IActionResult> Index()    
     {
@@ -25,82 +27,57 @@ public class BasketController : Controller
             .Include(b => b.Product)
             .Where(b => b.UserId == userId)
             .ToListAsync();
+        foreach(SklepInternetowy.Models.BasketItem item in basketItems)
+        {
+            //Do it when changing item stock?
+            if(item.Quantity > item.Product.Stock)
+            {
+                TempData["StockInfo"] = "Ilość przedmiotów w magazynie się zmieniła, niektóre elementy w koszyku uległy zmianie.";
+                SklepInternetowy.Models.BasketItem newItem = item;
+                newItem.Quantity = item.Product.Stock;
+                _context.BasketItem.Update(newItem);
+            }
+        }
+        await _context.SaveChangesAsync();
         return View(basketItems);
     }
 
-    // GET: BASKETITEMS/Edit/5
     [Authorize]
-    public async Task<IActionResult> Edit(int? id)
-    {
-        if (id == null)
-        {
-            return NotFound();
-        }
-        var userId = _userManager.GetUserId(User);
-        var basketitem = await _context.BasketItem
-            .FirstOrDefaultAsync(m => m.Id == id && m.UserId == userId);
-        if (basketitem == null)
-        {
-            return NotFound();
-        }
-        return View(basketitem);
-    }
-
-    // POST: BASKETITEMS/Edit/5
-    // To protect from overposting attacks, enable the specific properties you want to bind to.
-    // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
-    [HttpPost]
-    [Authorize]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(int? id, [Bind("Id,UserId,ProductId,Quantity")] BasketItem basketitem)
+    public async Task<IActionResult> Finalize()
     {
         var userId = _userManager.GetUserId(User);
-        if (id != basketitem.Id || userId != basketitem.UserId)
+        var basketItems = await _context.BasketItem
+            .Include(b => b.Product)
+            .Where(b => b.UserId == userId)
+            .ToListAsync();
+        if (userId != null && basketItems.Any())
         {
-            return NotFound();
-        }
-
-        if (ModelState.IsValid)
-        {
-            try
+            Order order = new Order
             {
-                _context.Update(basketitem);
-                await _context.SaveChangesAsync();
-            }
-            catch (DbUpdateConcurrencyException)
+                UserId = userId,
+            };
+            _context.Add(order);
+            foreach (SklepInternetowy.Models.BasketItem item in basketItems)
             {
-                if (!BasketItemExists(basketitem.Id))
+                if(item.Product.Stock < item.Quantity)
                 {
-                    return NotFound();
+                    TempData["Error"] = $"Nie ma wystarczająco {item.Product.Name} w magazynie.";
+                    return RedirectToAction("Index");
                 }
-                else
+                item.Product.Stock -= item.Quantity;
+                OrderItem orderItem = new OrderItem
                 {
-                    throw;
-                }
+                    Order = order,
+                    ProductId = item.ProductId,
+                    Quantity = item.Quantity
+                };
+                _context.Add(orderItem);
+                _context.Remove(item);
             }
-            return RedirectToAction(nameof(Index));
         }
-        return View(basketitem);
+        await _context.SaveChangesAsync();
+        return View();
     }
-
-    // GET: BASKETITEMS/Delete/5
-    //[Authorize]
-    //public async Task<IActionResult> Delete(int? id)
-    //{
-    //    if (id == null)
-    //    {
-    //        return NotFound();
-    //    }
-    //    var userId = _userManager.GetUserId(User);
-    //    var basketitem = await _context.BasketItem
-    //        .FirstOrDefaultAsync(m => m.Id == id && m.UserId == userId);
-    //    if (basketitem == null)
-    //    {
-    //        return NotFound();
-    //    }
-
-    //    return View(basketitem);
-    //}
 
     // POST: BASKETITEMS/Delete/5
     [Authorize]
@@ -127,19 +104,35 @@ public class BasketController : Controller
     {
         var userId = _userManager.GetUserId(User);
         var basketitem = await _context.BasketItem
+            .Include(b => b.Product)
             .FirstOrDefaultAsync(m => m.Id == id && m.UserId == userId);
         if (basketitem != null)
         {
-            var newBasketItem = basketitem;
-            newBasketItem.Quantity = quantity;
-            _context.BasketItem.Update(newBasketItem);
+            if (quantity <= 0)
+            {
+                _context.BasketItem.Remove(basketitem);
+            }
+            else if (quantity > basketitem.Product.Stock)
+            {
+                var stock = basketitem.Product.Stock;
+                TempData["StockError"] = $"Zostało tylko {stock} sztuk {basketitem.Product.Name} w magazynie.";
+                var newBasketItem = basketitem;
+                newBasketItem.Quantity = basketitem.Product.Stock;
+                _context.BasketItem.Update(newBasketItem);
+            }
+            else
+            {
+                var newBasketItem = basketitem;
+                newBasketItem.Quantity = quantity;
+                _context.BasketItem.Update(newBasketItem);
+            }
         }
         await _context.SaveChangesAsync();
         return RedirectToAction(nameof(Index));
     }
 
-    private bool BasketItemExists(int? id)
-    {
-        return _context.BasketItem.Any(e => e.Id == id);
-    }
+    //private bool BasketItemExists(int? id)
+    //{
+    //    return _context.BasketItem.Any(e => e.Id == id);
+    //}
 }
