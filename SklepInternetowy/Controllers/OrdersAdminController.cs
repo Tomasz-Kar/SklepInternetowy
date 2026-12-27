@@ -1,6 +1,7 @@
 
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using SklepInternetowy.Data;
 using SklepInternetowy.Models;
@@ -8,6 +9,11 @@ using SklepInternetowy.Models;
 [Authorize(Roles = "Admin")]
 public class OrdersAdminController : Controller
 {
+    public enum SortType
+    {
+        Ascending,
+        Descending
+    }
     private readonly SklepInternetowyContext _context;
 
     public OrdersAdminController(SklepInternetowyContext context)
@@ -16,12 +22,35 @@ public class OrdersAdminController : Controller
     }
 
     // GET: ORDERS
-    public async Task<IActionResult> Index()    
+    public async Task<IActionResult> Index(string mailFilter, Order.OrderStatus? statusFilter, SortType? dataOrder)    
     {
-        var orders = await _context.Orders
-            .Include(o => o.User)
-            .ToListAsync();
-        return View(orders);
+        ViewData["CurrentMailFilter"] = mailFilter;
+        ViewData["CurrentStatusFilter"] = statusFilter;
+        ViewData["CurrentSort"] = dataOrder;
+        ViewData["DateSortParm"] = dataOrder == SortType.Ascending ? SortType.Descending : SortType.Ascending;
+        var orders = from o in _context.Orders select o;
+        orders = orders.Include(o => o.User);
+        if (!String.IsNullOrEmpty(mailFilter))
+        {
+            orders = orders.Where(o => o.User.Email == mailFilter);
+        }
+        if (statusFilter != null)
+        {
+            orders = orders.Where(o => o.Status == statusFilter);
+        }
+        if (dataOrder != null)
+        {
+            if (dataOrder == SortType.Ascending)
+            {
+                orders = orders.OrderBy(o => o.CreatedAt);
+            }
+            else
+            {
+                orders = orders.OrderByDescending(o => o.CreatedAt);
+            }
+        }
+        var result = await orders.ToListAsync();
+        return View(result);
     }
 
     [HttpPost]

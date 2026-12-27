@@ -11,6 +11,14 @@
         <a asp-action="Create">Dodaj nowy</a>
     </p>
 }
+
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger">
+        @TempData["ErrorMessage"]
+    </div>
+}
+
 <table class="table">
     <thead>
         <tr>

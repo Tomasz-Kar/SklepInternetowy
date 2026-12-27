@@ -4,7 +4,6 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using SklepInternetowy.Data;
-using SklepInternetowy.Migrations;
 using SklepInternetowy.Models;
 
 public class BasketController : Controller

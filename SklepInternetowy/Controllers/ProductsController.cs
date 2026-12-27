@@ -40,7 +40,11 @@ public class ProductsController : Controller
         {
             return NotFound();
         }
-
+        if (product.Stock <= 0)
+        {
+            TempData["ErrorMessage"] = $"Nie ma wystarczająco {product.Name} w magazynie.";
+            return RedirectToAction("Index");
+        }
         var basketItem = await _context.BasketItem
             .FirstOrDefaultAsync(b => 
             b.ProductId == productId &&
@@ -55,6 +59,11 @@ public class ProductsController : Controller
                 Quantity = 1
             };
             _context.BasketItem.Add(basketItem);
+        }
+        else if(basketItem.Quantity >= product.Stock)
+        {
+            TempData["ErrorMessage"] = $"Masz już {basketItem.Quantity} {product.Name} w koszyku. Nie ma wystarczająco w magazynie.";
+            return RedirectToAction("Index");
         }
         else
         {
@@ -79,7 +88,6 @@ public class ProductsController : Controller
         {
             return NotFound();
         }
-
         return View(product);
     }
 
