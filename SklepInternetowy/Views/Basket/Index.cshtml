@@ -1,11 +1,16 @@
 @model IEnumerable<SklepInternetowy.Models.BasketItem>
     
 @{
-    ViewData["Title"] = "Index";
+    ViewData["Title"] = "Koszyk";
     var BasketEmpty = true;
 }
 
-<h1>Index</h1>
+<div>
+        <h1 class="fw-bold">
+            Koszyk
+        </h1>
+        <p class="text-muted">Przeglądaj swój koszyk.</p>
+</div>
 @if (TempData["StockInfo"] != null)
 {
     <div class="alert alert-danger">
@@ -48,21 +53,29 @@
         <tr> 
             <td>
                 <a asp-controller="Products" asp-action="Details" asp-route-id="@item.ProductId">@item.Product.Name</a>
-                @* @Html.DisplayFor(model => item.Product.Name) *@
             </td>
             <td>
-                    <form asp-action="UpdateQuantity" method="post">
-                        <input type="hidden" name="id" value="@item.Id" />
-                        <input type="hidden" name="quantity" value="@(item.Quantity-1)" />
-                        <input type="submit" value="Down" class="btn" />
-                    </form>
-                    @item.Quantity
-                    <form asp-action="UpdateQuantity" method="post">
-                        <input type="hidden" name="id" value="@item.Id" />
-                        <input type="hidden" name="quantity" value="@(item.Quantity + 1)" />
-                        <input type="submit" value="Up" class="btn" />
-                    </form>
+                    <div class="d-flex flex-column align-items-center gap-2">
+                        <p class="mb-0 fw-bold">@item.Quantity</p>
 
+                        <div class="d-flex gap-2">
+                            <form asp-action="UpdateQuantity" method="post">
+                                <input type="hidden" name="id" value="@item.Id" />
+                                <input type="hidden" name="quantity" value="@(item.Quantity + 1)" />
+                                <button type="submit" class="btn btn-sm btn-outline-secondary">
+                                    ↑
+                                </button>
+                            </form>
+
+                            <form asp-action="UpdateQuantity" method="post">
+                                <input type="hidden" name="id" value="@item.Id" />
+                                <input type="hidden" name="quantity" value="@(item.Quantity - 1)" />
+                                <button type="submit" class="btn btn-sm btn-outline-secondary">
+                                    ↓
+                                </button>
+                            </form>
+                        </div>
+                    </div>
             </td>
             <td>
                 @Html.DisplayFor(model => item.Product.Price)
@@ -73,7 +86,7 @@
             <td>
                  <form asp-action="Delete" method="post">
                         <input type="hidden" name="id" asp-for="@item.Id" />
-                        <input type="submit" value="Delete" class="btn btn-danger" />
+                        <input type="submit" value="Usuń" class="btn btn-danger" />
                 </form>
             </td>
         </tr>
@@ -84,5 +97,5 @@
 
 @if (!BasketEmpty)
 {
-    <a asp-area="" asp-controller="Basket" asp-action="Finalize">Złóż zamówienie</a>
+    <a asp-area="" asp-controller="Basket" asp-action="Finalize" class="btn btn-success">Złóż zamówienie</a>
 }

@@ -76,32 +76,31 @@ public class RegisterModel : PageModel
         /// </summary>
         /// 
 
-        [Required]
-        [Display(Name = "Name")]
-        [StringLength(255, ErrorMessage = "max 255.")]
+        [Required(ErrorMessage = "Imie jest wymagane")]
+        //[Display(Name = "Name")]
+        [StringLength(255, ErrorMessage = "Maksymalna długość to 255.")]
         public string Name { get; set; } = string.Empty;
-        [Required]
-        [Display(Name = "Surename")]
-        [StringLength(255, ErrorMessage = "max 255.")]
+        [Required(ErrorMessage = "Nazwisko jest wymagane")]
+        [StringLength(255, ErrorMessage = "Maksymalna długość to 255.")]
         public string Surename { get; set; } = string.Empty;
 
-        [Required]
-        [EmailAddress]
-        [Display(Name = "Email")]
+        [Required(ErrorMessage = "Email jest wymagany")]
+        [EmailAddress(ErrorMessage = "Podany email jest nieprawidłowy.")]
+        //[Display(Name = "Email")]
         public string Email { get; set; } = default!;
 
-        [Required(ErrorMessage = "Phone number is required.")]
-        [Phone(ErrorMessage = "Invalid phone number.")]
+        [Required(ErrorMessage = "Numer telefonu jest wymagany.")]
+        [Phone(ErrorMessage = "Podany numer telefonu jest nieprawidłowy.")]
         public string? PhoneNumber { get; set; }
 
         /// <summary>
         ///     This API supports the ASP.NET Core Identity default UI infrastructure and is not intended to be used
         ///     directly from your code. This API may change or be removed in future releases.
         /// </summary>
-        [Required]
-        [StringLength(100, ErrorMessage = "The {0} must be at least {2} and at max {1} characters long.", MinimumLength = 6)]
+        [Required(ErrorMessage = "Hasło jest wymagane")]
+        [StringLength(100, ErrorMessage = "Hasło musi mieć minimalnie {2} znaków i maksymalnie {1} znaków.", MinimumLength = 6)]
         [DataType(DataType.Password)]
-        [Display(Name = "Password")]
+        //[Display(Name = "Password")]
         public string Password { get; set; } = default!;
 
         /// <summary>
@@ -109,8 +108,8 @@ public class RegisterModel : PageModel
         ///     directly from your code. This API may change or be removed in future releases.
         /// </summary>
         [DataType(DataType.Password)]
-        [Display(Name = "Confirm password")]
-        [Compare("Password", ErrorMessage = "The password and confirmation password do not match.")]
+        //[Display(Name = "Confirm password")]
+        [Compare("Password", ErrorMessage = "Hasła nie są takie same.")]
         public string? ConfirmPassword { get; set; }
     }
 

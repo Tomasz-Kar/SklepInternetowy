@@ -8,7 +8,6 @@ using SklepInternetowy.Models;
 
 public class BasketController : Controller
 {
-
     private readonly SklepInternetowyContext _context;
     private readonly UserManager<ApplicationUser> _userManager;
     public BasketController(SklepInternetowyContext context, UserManager<ApplicationUser> userManager)
@@ -26,13 +25,13 @@ public class BasketController : Controller
             .Include(b => b.Product)
             .Where(b => b.UserId == userId)
             .ToListAsync();
-        foreach(SklepInternetowy.Models.BasketItem item in basketItems)
+        foreach(BasketItem item in basketItems)
         {
             //Do it when changing item stock?
             if(item.Quantity > item.Product.Stock)
             {
                 TempData["StockInfo"] = "Ilość przedmiotów w magazynie się zmieniła, niektóre elementy w koszyku uległy zmianie.";
-                SklepInternetowy.Models.BasketItem newItem = item;
+                BasketItem newItem = item;
                 newItem.Quantity = item.Product.Stock;
                 _context.BasketItem.Update(newItem);
             }
@@ -56,7 +55,7 @@ public class BasketController : Controller
                 UserId = userId,
             };
             _context.Add(order);
-            foreach (SklepInternetowy.Models.BasketItem item in basketItems)
+            foreach (BasketItem item in basketItems)
             {
                 if(item.Product.Stock < item.Quantity)
                 {
@@ -78,7 +77,6 @@ public class BasketController : Controller
         return View();
     }
 
-    // POST: BASKETITEMS/Delete/5
     [Authorize]
     [HttpPost, ActionName("Delete")]
     [ValidateAntiForgeryToken]
@@ -129,9 +127,4 @@ public class BasketController : Controller
         await _context.SaveChangesAsync();
         return RedirectToAction(nameof(Index));
     }
-
-    //private bool BasketItemExists(int? id)
-    //{
-    //    return _context.BasketItem.Any(e => e.Id == id);
-    //}
 }

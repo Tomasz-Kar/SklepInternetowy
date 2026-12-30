@@ -1,16 +1,23 @@
 @model IEnumerable<SklepInternetowy.Models.Product>
 
 @{
-    ViewData["Title"] = "Index";
+    ViewData["Title"] = "Produkty";
 }
 
-<h1>Index</h1>
+<div class="d-flex justify-content-between align-items-center">
+    <div>
+        <h1 class="fw-bold">
+            Produkty
+        </h1>
+        <p class="text-muted">Przeglądaj dostępne produkty w naszym sklepie.</p>
+    </div>
 @if (User.IsInRole("Admin"))
 {
     <p>
-        <a asp-action="Create">Dodaj nowy</a>
+        <a asp-action="Create" class="btn btn-primary shadow">Dodaj nowy</a>
     </p>
 }
+</div>
 
 @if (TempData["ErrorMessage"] != null)
 {
@@ -24,9 +31,6 @@
         <tr>
             <th>
                 @Html.DisplayNameFor(model => model.Name)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Description)
             </th>
             <th>
                 @Html.DisplayNameFor(model => model.Price)
@@ -44,30 +48,29 @@
                 @Html.DisplayFor(model => item.Name)
             </td>
             <td>
-                @Html.DisplayFor(model => item.Description)
-            </td>
-            <td>
                 @Html.DisplayFor(model => item.Price)
             </td>
             <td>
                 @Html.DisplayFor(model => item.Stock)
             </td>
-            <td>
+            <td class="text-end">
+                <div class="d-flex align-items-center justify-content-end gap-2 flex-wrap">
                 @if (User.Identity != null && User.Identity.IsAuthenticated)
                     {
                         <form asp-action="AddToBasket" method="post">
                             <input type="hidden" name="productId" value="@item.Id" />
-                            <button type="submit" class="btn btn-success">
+                            <button type="submit" class="btn btn-success btn-sm">
                                 Dodaj do koszyka
                             </button>
                         </form>
                     }
-                <a asp-action="Details" asp-route-id="@item.Id">Szczegóły</a>
+                    <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-secondary btn-sm">Szczegóły</a>
                 @if (User.IsInRole("Admin"))
                 {
-                    <a asp-action="Edit" asp-route-id="@item.Id">Edytuj</a> 
-                    <a asp-action="Delete" asp-route-id="@item.Id">Usuń</a>
+                    <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-secondary btn-sm">Edytuj</a>
+                    <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-danger btn-sm" >Usuń</a>
                 }
+                </div>
             </td>
         </tr>
 }

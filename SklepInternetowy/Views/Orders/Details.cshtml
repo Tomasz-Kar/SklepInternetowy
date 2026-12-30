@@ -1,30 +1,55 @@
 @model SklepInternetowy.Models.OrderDetailsViewModel
 
 @{
-    ViewData["Title"] = "Details";
+    ViewData["Title"] = "Zamówienia";
 }
 
-<h1>Details</h1>
+<h1>Szczegóły</h1>
 
 <div>
-    <h4>Order</h4>
-    <dl class="row">
-        <dt class = "col-sm-2">
+    @if (User.IsInRole("Admin"))
+    {
+        <dl>
+            <dt class = "col-sm-2">
+                @Html.DisplayNameFor(model => model.Order.User.Email)
+            </dt>
+            <dd class = "col-sm-10">
+                @Html.DisplayFor(model => model.Order.User.Email)
+            </dd>
+        </dl>
+    }
+    <dl>
+        <dt class="col-sm-2">
             @Html.DisplayNameFor(model => model.Order.CreatedAt)
         </dt>
-        <dd class = "col-sm-10">
+        <dd class="col-sm-10">
             @Html.DisplayFor(model => model.Order.CreatedAt)
         </dd>
     </dl>
-    <dl class="row">
-        <dt class = "col-sm-2">
+    <dl>
+        <dt class="col-sm-2">
             @Html.DisplayNameFor(model => model.Order.Status)
         </dt>
-        <dd class = "col-sm-10">
-        @Html.DisplayFor(model => model.Order.Status)
+        <dd class="col-sm-10">
+        @if (User.IsInRole("Admin"))
+            {
+                <form asp-action="ChangeStatus" method="post">
+                    <div class="d-flex align-items-start flex-column gap-2">
+                    <input type="hidden" name="id", value="@Model.Order.Id"/>
+                    <select name="status" class="form-select w-auto" asp-items="Html.GetEnumSelectList<Order.OrderStatus>()">
+                        <option value="">@Model.Order.Status</option>
+                    </select>
+                    <button type="submit" class="btn btn-primary">Zapisz</button>
+                    </div>
+                </form>
+        }
+        else
+        {
+                @Html.DisplayFor(model => model.Order.Status)
+            }
         </dd>
-     </dl>
-    </div>
+    </dl>
+</div>
 <table class="table">
     <thead>
         <tr>
@@ -38,18 +63,18 @@
         </tr>
     </thead>
     <tbody>
-    @foreach (var item in Model.Items)
-{
-    <tr>
-        <td>
+@foreach (var item in Model.Items) {
+        <tr>
+            <td>
             <a asp-controller="Products" asp-action="Details" asp-route-id="@item.ProductId">@item.Product.Name</a>
-        </td>
-        <td>
-            @Html.DisplayFor(model => item.Quantity)
-        </td>
-    </tr>
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.Quantity)
+            </td>
+        </tr>
 }
-</table>
+    </tbody>
+</table> 
 <div>
-    <a asp-action="Index">Back to List</a>
+    <a asp-action="Index" class="btn btn-secondary">Z powrotem</a>
 </div>

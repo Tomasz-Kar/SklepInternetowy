@@ -1,4 +1,5 @@
 ﻿using SklepInternetowy.Data;
+using System.ComponentModel.DataAnnotations;
 
 namespace SklepInternetowy.Models
 {
@@ -6,20 +7,20 @@ namespace SklepInternetowy.Models
     {
         public enum OrderStatus
         {
-            Received,
-            Sent,
-            Delivered,
-            Completed,
-            OnHold,
-            Cancelled,
+            Przyjęte,
+            Wysłane,
+            Skończone,
+            Anulowane,
 
         }
 
         public int Id { get; set; }
         public string? UserId { get; set; }
         public ApplicationUser User { get; set; } = null!;
+        [Display(Name = "Data utworzenia")]
         public DateTime CreatedAt { get; set; } = DateTime.Now;
-        public OrderStatus Status { get; set; } = OrderStatus.Received;
+        [Display(Name = "Status")]
+        public OrderStatus Status { get; set; } = OrderStatus.Przyjęte;
 
     }
 }

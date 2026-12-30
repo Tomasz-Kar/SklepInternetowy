@@ -1,0 +1,39 @@
+@model SklepInternetowy.Models.Order
+
+@{
+    ViewData["Title"] = "Zamówienia";
+}
+
+<h1 class="fw-bold">Usuń</h1>
+<p class="text-muted">Czy na pewno chcesz usunąć?</p>
+<div>
+    <dl>
+        <dt class = "col-sm-2">
+            @Html.DisplayNameFor(model => model.User.Email)
+        </dt>
+        <dd class = "col-sm-10">
+            @Html.DisplayFor(model => model.User.Email)
+        </dd>
+    </dl>
+    <dl>
+        <dt class = "col-sm-2">
+            @Html.DisplayNameFor(model => model.CreatedAt)
+        </dt>
+        <dd class = "col-sm-10">
+            @Html.DisplayFor(model => model.CreatedAt)
+        </dd>
+    </dl>
+    <dl>
+        <dt class = "col-sm-2">
+            @Html.DisplayNameFor(model => model.Status)
+        </dt>
+        <dd class = "col-sm-10">
+            @Html.DisplayFor(model => model.Status)
+        </dd>
+    </dl>
+    <form asp-action="Delete">
+        <input type="hidden" asp-for="Id"/>
+        <input type="submit" value="Usuń" class="btn btn-danger"/>
+        <a asp-action="Index" class="btn btn-secondary">Z powrotem</a>
+    </form>
+</div>

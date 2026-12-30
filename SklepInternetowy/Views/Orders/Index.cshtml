@@ -1,13 +1,15 @@
 @model IEnumerable<SklepInternetowy.Models.Order>
 
 @{
-    ViewData["Title"] = "Index";
+    ViewData["Title"] = "Zamówienia";
 }
 
-<h1>Index</h1>
+<h1 class="fw-bold">Zamówienia</h1>
+<p class="text-muted">Sprawdź złożone zamówienia.</p>
 <form asp-action="Index" method="get">
+    <div class="col-md-4">
     <select name="statusFilter" class="form-select">
-        <option value="">All statuses</option>
+        <option value="">Status</option>
 
         @foreach (Order.OrderStatus status in
             Enum.GetValues(typeof(Order.OrderStatus)))
@@ -18,27 +20,44 @@
             </option>
         }
     </select>
+    @if (User.IsInRole("Admin"))
+    {
+    <input type="text"
+           name="mailFilter"
+           value="@ViewData["CurrentMailFilter"]"
+           placeholder="Filtruj po mail'u..."
+           class="form-control" />
+    }
+    </div>
+    <div class="d-flex align-items-center gap-2 p-1">
     <button type="submit" class="btn btn-primary">
-        Filter
+        Filtruj
     </button>
 
     <a asp-action="Index" class="btn btn-secondary">
-        Clear
+        Wyczyść
     </a>
+    </div>
 </form>
 <table class="table">
     <thead>
         <tr>
+            @if (User.IsInRole("Admin"))
+            {
+            <th>
+                @Html.DisplayNameFor(model => model.User.Email)
+            </th>
+            }
             <th>
                 <a asp-action="Index"
+                   asp-route-mailFilter="@ViewData["CurrentMailFilter"]"
                    asp-route-statusFilter="@ViewData["CurrentStatusFilter"]"
                    asp-route-dataOrder="@ViewData["DateSortParm"]">
-                    Created At
+                    @Html.DisplayNameFor(model => model.CreatedAt)
                     @(ViewData["CurrentSort"]?.ToString() == "Ascending"
                         ? "↑"
                         : "↓")
                 </a>
-                @* @Html.DisplayNameFor(model => model.CreatedAt) *@
             </th>
             <th>
                 @Html.DisplayNameFor(model => model.Status)
@@ -49,14 +68,26 @@
     <tbody>
 @foreach (var item in Model) {
         <tr>
+            @if (User.IsInRole("Admin"))
+                {
+                    <td>
+                        @Html.DisplayFor(model => item.User.Email)
+                    </td>
+                }
             <td>
                 @Html.DisplayFor(model => item.CreatedAt)
             </td>
             <td>
-                 @item.Status
+                @Html.DisplayFor(model => item.Status)
             </td>
             <td>
-                <a asp-action="Details" asp-route-id="@item.Id">Szczegóły</a>
+                 <div class="d-flex align-items-center justify-content-end gap-2 flex-wrap">
+                <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-secondary btn-sm">Szczegóły</a>
+                @if (User.IsInRole("Admin"))
+                {
+                <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-danger btn-sm">Usuń</a>
+                }
+                </div>
             </td>
         </tr>
 }

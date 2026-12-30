@@ -1,15 +1,13 @@
 @model SklepInternetowy.Models.Product
 
 @{
-    ViewData["Title"] = "Details";
+    ViewData["Title"] = Model.Name;
 }
 
-<h1>Details</h1>
+<h1 class="fw-bold">Szczegóły</h1>
 
 <div>
-    <h4>Product</h4>
-    <hr />
-    <dl class="row">
+    <dl>
         <dt class = "col-sm-2">
             @Html.DisplayNameFor(model => model.Name)
         </dt>
@@ -17,6 +15,7 @@
             @Html.DisplayFor(model => model.Name)
         </dd>
     </dl>
+    <dl>
         <dt class = "col-sm-2">
             @Html.DisplayNameFor(model => model.Description)
         </dt>
@@ -24,6 +23,7 @@
             @Html.DisplayFor(model => model.Description)
         </dd>
     </dl>
+    <dl>
         <dt class = "col-sm-2">
             @Html.DisplayNameFor(model => model.Price)
         </dt>
@@ -31,6 +31,7 @@
             @Html.DisplayFor(model => model.Price)
         </dd>
     </dl>
+    <dl>
         <dt class = "col-sm-2">
             @Html.DisplayNameFor(model => model.Stock)
         </dt>
@@ -39,8 +40,7 @@
         </dd>
     </dl>
 </div>
-<div>
-    <a asp-action="Edit" asp-route-id="@Model?.Id">Edit</a> |
-    <a href="javascript:history.back()">Back</a>
-    @* <a asp-action="Index">Back to List</a> *@
+<div class="p-2">
+    <a asp-action="Edit" asp-route-id="@Model?.Id" class="btn btn-primary">Edytuj</a>
+    <a href="javascript:history.back()" class="btn btn-secondary">Z powrotem</a>
 </div>
