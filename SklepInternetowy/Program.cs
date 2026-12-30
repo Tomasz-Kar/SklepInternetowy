@@ -34,6 +34,7 @@ using (var scope = app.Services.CreateScope())
             UserName = "admin@sklep.pl",
             Email = "admin@sklep.pl",
             EmailConfirmed = true,
+            PhoneNumber = "",
             Name = "Admin",
             Surename = "Sklep",
         };
